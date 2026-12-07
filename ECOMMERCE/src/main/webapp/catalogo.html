@@ -10,12 +10,12 @@
 
 <header class="main-header">
   <div class="header-row-1">
-    <a href="catalogo.html" class="logo">
+    <a href="index.html" class="logo">
       <span class="logo-name">GameDepot</span>
       <span class="logo-sub">KEY DISTRIBUTION NODE</span>
     </a>
     <div class="search-bar">
-      <span class="search-icon">🔍</span>
+      <span class="search-icon"></span>
       <input type="text" placeholder="Buscar claves de Steam, Xbox, Epic, PSN...">
     </div>
     <div class="user-area">
@@ -24,7 +24,7 @@
         <span class="balance-amount">$42.50 MXN</span>
       </div>
       <a href="carrito.html" class="cart-icon" title="Ver carrito">
-        🛒
+        
         <span class="cart-badge">2</span>
       </a>
       <a href="perfil.html" class="user-profile">
@@ -79,20 +79,14 @@
 
     <section class="catalog-main">
       <nav class="breadcrumb">
-        <a href="catalogo.html">Inicio</a> <span>/</span> <span>Catálogo</span>
+        <a href="index.html">Inicio</a> <span>/</span> <span>Catálogo</span>
       </nav>
 
       <div class="results-bar">
         <span class="results-count">9 resultados</span>
       </div>
 
-      <div class="chips-bar">
-        <span class="chip">Precio Maximo $80 MXN <span class="chip-remove">×</span></span>
-        <span class="chip">Descuento &gt; 50% <span class="chip-remove">×</span></span>
-        <span class="chip">Global Key (Sin bloqueo) <span class="chip-remove">×</span></span>
-        <span class="chip">Deluxe &amp; Ultimate Edition <span class="chip-remove">×</span></span>
-        <span class="chip">Verificado <span class="chip-remove">×</span></span>
-      </div>
+      <div class="chips-bar" id="active-filters-chips"></div>
 
       <div class="game-grid">
         <article class="game-card">
@@ -222,5 +216,7 @@
   </div>
 </main>
 
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
