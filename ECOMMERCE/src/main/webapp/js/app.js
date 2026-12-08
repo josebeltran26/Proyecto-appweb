@@ -1,3 +1,20 @@
+const CLOUDINARY_CLOUD_NAME = 'myg7cgyc';
+
+function resolveCloudinaryUrl(urlOrId, width = 640) {
+  if (!urlOrId) return '';
+  const trimmed = String(urlOrId).trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_${width}/${trimmed.replace(/^\/+/, '')}`;
+}
+
+function renderMediaBox(urlOrId, altText, fallbackText, width = 640) {
+  const src = resolveCloudinaryUrl(urlOrId, width);
+  if (!src) {
+    return `<div class="placeholder-text">${escapeHtml(fallbackText)}</div>`;
+  }
+  return `<img src="${escapeHtml(src)}" alt="${escapeHtml(altText)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder-text" style="display:none">${escapeHtml(fallbackText)}</div>`;
+}
 // Lógica compartida y controladores de pantalla para GameDepot Storefront
 
 const SVG_ICONS = {
@@ -133,7 +150,7 @@ function buildGameCardHTML(game) {
     <article class="game-card">
       <div class="game-card-img">
         <span class="badge badge-verified">DIGITAL KEY</span>
-        <div class="placeholder-text">${escapeHtml(game.nombre)}</div>
+        ${renderMediaBox(game.imagenes?.[0], game.nombre, game.nombre, 600)}
       </div>
       <div class="game-card-body">
         <div class="game-card-tags">
@@ -362,8 +379,25 @@ async function initDetalle() {
     const skuEl = document.querySelector('.product-sku');
     if (skuEl) skuEl.textContent = `ID #${game.id} · ${game.categoria?.nombre || 'Digital'}`;
 
-    const mainPlaceholder = document.querySelector('.product-main-img .placeholder-text');
-    if (mainPlaceholder) mainPlaceholder.textContent = game.nombre;
+    const mainImgBox = document.querySelector('.product-main-img');
+    if (mainImgBox) {
+      mainImgBox.innerHTML = renderMediaBox(game.imagenes?.[0], game.nombre, game.nombre, 1000);
+    }
+    const thumbsBox = document.querySelector('.product-thumbs');
+    if (thumbsBox && Array.isArray(game.imagenes) && game.imagenes.length > 0) {
+      thumbsBox.innerHTML = game.imagenes.map((imgUrl, idx) => `
+        <button type="button" class="product-thumb ${idx === 0 ? 'active' : ''}" data-src="${escapeHtml(resolveCloudinaryUrl(imgUrl, 1000))}">
+          <img src="${escapeHtml(resolveCloudinaryUrl(imgUrl, 200))}" alt="${escapeHtml(game.nombre)}">
+        </button>
+      `).join('');
+      thumbsBox.querySelectorAll('.product-thumb').forEach(btn => {
+        btn.addEventListener('click', () => {
+          thumbsBox.querySelectorAll('.product-thumb').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          if (mainImgBox) mainImgBox.innerHTML = `<img src="${escapeHtml(btn.dataset.src)}" alt="${escapeHtml(game.nombre)}">`;
+        });
+      });
+    }
 
     const priceEl = document.querySelector('.buy-box-price');
     if (priceEl) priceEl.textContent = formatCurrency(game.precio);
@@ -522,7 +556,7 @@ async function initCarrito() {
       const itemsHTML = items.map(item => `
         <article class="cart-item" data-item-id="${item.id}">
           <div class="cart-item-img">
-            <div class="placeholder-text">${escapeHtml(item.nombreVideojuego)}</div>
+            ${renderMediaBox(item.imagenUrl, item.nombreVideojuego, item.nombreVideojuego, 300)}
           </div>
           <div class="cart-item-info">
             <h3 class="cart-item-title">${escapeHtml(item.nombreVideojuego)}</h3>
