@@ -13,7 +13,7 @@ function renderMediaBox(urlOrId, altText, fallbackText, width = 640) {
   if (!src) {
     return `<div class="placeholder-text">${escapeHtml(fallbackText)}</div>`;
   }
-  return `<img src="${escapeHtml(src)}" alt="${escapeHtml(altText)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder-text" style="display:none">${escapeHtml(fallbackText)}</div>`;
+  return `<img referrerpolicy="no-referrer" src="${escapeHtml(src)}" alt="${escapeHtml(altText)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="placeholder-text" style="display:none">${escapeHtml(fallbackText)}</div>`;
 }
 // Lógica compartida y controladores de pantalla para GameDepot Storefront
 

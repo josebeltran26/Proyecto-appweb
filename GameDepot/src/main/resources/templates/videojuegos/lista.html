@@ -43,7 +43,7 @@
               </tr>
               <tr th:each="juego : ${videojuegos}">
                 <td>
-                  <img th:src="${juego.imagenPrincipalUrl}" alt="Portada" class="table-thumb">
+                  <img referrerpolicy="no-referrer" th:src="${juego.imagenPrincipalUrl}" alt="Portada" class="table-thumb">
                 </td>
                 <td>
                   <div class="fw-700" style="color: var(--text-1);" th:text="${juego.nombre}">Título</div>
