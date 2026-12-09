@@ -1,91 +1,56 @@
-# GameDepot — Storefront Web (Frontend)
+# GameDepot (Storefront y Panel Administrativo)
 
-Interfaz web dirigida al usuario final (Storefront) para la tienda de videojuegos **GameDepot**, desarrollada con **HTML5, CSS3 y JavaScript Vanilla (Fetch API, DOM, BOM, async/await)** y conectada a la API REST de [GameDepot_API](https://github.com/adrian252699/GameDepot_API.git).
-
----
+Proyecto web de una tienda de videojuegos desarrollado para la materia de Aplicaciones Web (ITSON). Este repositorio contiene el Storefront del cliente (`ECOMMERCE`, hecho con HTML, CSS y JavaScript usando `fetch`) y el panel administrativo (`GameDepot`, hecho con Spring Boot y Thymeleaf).
 
 ## Requisitos previos
 
-- Navegador web moderno (Chrome, Edge, Firefox)
-- Servidor HTTP estático local (por ejemplo **Live Server** en VS Code, `npx serve`, o `python -m http.server`)
-- Backend **GameDepot_API** ejecutándose en `http://localhost:8081` con MySQL activo
+- Java 21 o superior
+- MySQL 8 corriendo en el puerto `3306`
+- Python 3 o la extensión Live Server de VS Code para servir el Storefront
+- Tener corriendo la API REST (`GameDepot_API`) en el puerto `8081`
 
----
+## Configuración del entorno
 
-## Configuración del entorno de desarrollo
-
-1. **Clonar el repositorio:**
+1. Clona el repositorio:
    ```bash
    git clone https://github.com/josebeltran26/Proyecto-appweb.git
    cd Proyecto-appweb
    ```
+2. Asegúrate de tener MySQL encendido con usuario `root` y contraseña `123456` (se puede cambiar en `GameDepot/src/main/resources/application.properties`). La base `gamedepot` se crea automáticamente al iniciar.
+3. En `ECOMMERCE/src/main/webapp/js/api.js`, la variable `API_BASE_URL` apunta por defecto a `http://localhost:8081/api`.
 
-2. **Configurar la URL de la API (opcional):**
-   Por defecto, `ECOMMERCE/src/main/webapp/js/api.js` apunta a `http://localhost:8081/api`. Si ejecutas la API en otro puerto, puedes modificar `API_BASE_URL` en `js/api.js`.
-
----
-
-## Instrucciones para ejecutar
+## Cómo ejecutar
 
 ### Backend (API REST)
-1. Clona y configura [GameDepot_API](https://github.com/adrian252699/GameDepot_API.git) siguiendo su `README.md`.
-2. Define la variable de entorno `JWT_SECRET` y ejecuta el proyecto Spring Boot en el puerto `8081`.
+Se ejecuta desde el repositorio `GameDepot_API` en el puerto `8081` (definiendo la variable `JWT_SECRET` y ejecutando `.\mvnw.cmd spring-boot:run`).
 
-### Frontend (Storefront)
-Sirve la carpeta `ECOMMERCE/src/main/webapp`:
-- **Con VS Code Live Server:** abre `ECOMMERCE/src/main/webapp/index.html` y haz clic en *Go Live*.
-- **Con Node.js:**
-  ```bash
-  npx serve ECOMMERCE/src/main/webapp -l 5500
-  ```
-- **Con Python:**
-  ```bash
-  python -m http.server 5500 --directory ECOMMERCE/src/main/webapp
-  ```
+### Panel Administrativo (puerto `8080`)
+```powershell
+cd GameDepot
+.\mvnw.cmd spring-boot:run
+```
+Abrir en el navegador: `http://localhost:8080/login`
 
-Luego abre `http://localhost:5500/index.html` en tu navegador.
-
----
+### Frontend Storefront (puerto `5500`)
+```powershell
+python -m http.server 5500 --directory ECOMMERCE/src/main/webapp
+```
+También puedes abrir `ECOMMERCE/src/main/webapp/index.html` con Live Server en VS Code.
+Abrir en el navegador: `http://localhost:5500/index.html`
 
 ## Credenciales de prueba
 
-Puedes crear una cuenta nueva en `registro.html` o iniciar sesión en `login.html` con un usuario registrado en la base de datos:
-- **Email:** `cliente@gamedepot.com`
-- **Contraseña:** `Password123*`
-
-*(La contraseña debe tener mínimo 8 caracteres, mayúscula, minúscula, número y símbolo especial).*
-
----
+- **Panel Admin (`8080`):** `admin@gamedepot.com` / `admin123`
+- **Storefront (`5500`):** puedes registrar un usuario nuevo desde `registro.html` (la contraseña requiere mínimo 8 caracteres, mayúscula, minúscula, número y símbolo) o iniciar sesión con `cliente@gamedepot.com` / `Password123*`.
 
 ## Tecnologías utilizadas
 
-- **HTML5** semántico
-- **CSS3** (Variables CSS, Flexbox, Grid, Media Queries responsivas para escritorio, tablet y móvil)
-- **JavaScript Vanilla (ES6+)** — Fetch API, `async/await`, manipulación del DOM/BOM, `localStorage` para JWT y `sessionStorage` para flujo de checkout
-- **SVG** para identidad gráfica e iconos
+- HTML5, CSS3 (con media queries para tablet y móvil) y JavaScript Vanilla (`Fetch API`)
+- Spring Boot 4, Spring Security, Thymeleaf y Spring Data JPA
+- MySQL 8
+- Cloudinary para alojamiento de portadas
 
----
+## Estructura del proyecto
 
-## Estructura general del proyecto
-
-```text
-Proyecto-appweb/
-├── README.md
-└── ECOMMERCE/
-    └── src/main/webapp/
-        ├── index.html                 # Inicio (Hero, destacados, géneros, novedades)
-        ├── catalogo.html              # Catálogo completo con búsqueda y filtros
-        ├── detalle-producto.html      # Detalle de videojuego y selector de cantidad
-        ├── login.html                 # Inicio de sesión (JWT)
-        ├── registro.html              # Registro de nuevo cliente
-        ├── carrito.html               # Carrito de compras conectado a la API
-        ├── checkout-paso1.html        # Confirmación y creación de orden
-        ├── checkout-paso2.html        # Procesamiento de pago
-        ├── confirmacion-pedido.html   # Confirmación de orden y claves digitales
-        ├── perfil.html                # Perfil del usuario e historial de órdenes
-        ├── css/
-        │   └── styles.css             # Estilos globales, contraste mejorado y media queries
-        └── js/
-            ├── api.js                 # Cliente Fetch API + manejo de JWT y errores
-            └── app.js                 # Lógica de UI y controladores por pantalla
-```
+- `ECOMMERCE/src/main/webapp/` — Pantallas HTML del cliente (`index.html`, `catalogo.html`, `detalle-producto.html`, `carrito.html`, `checkout-paso1.html`, `checkout-paso2.html`, `confirmacion-pedido.html`, `login.html`, `registro.html`, `perfil.html`), estilos en `css/styles.css` y scripts en `js/api.js` y `js/app.js`.
+- `GameDepot/` — Proyecto Spring Boot del panel administrativo (controladores, modelos, repositorios, servicios y vistas Thymeleaf).
