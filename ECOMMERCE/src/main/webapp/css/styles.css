@@ -831,3 +831,5 @@ input[type="range"]::-webkit-slider-thumb{
 }
 .product-main-img{overflow:hidden}
 .product-thumb{overflow:hidden}
+
+.balance-badge{display:none!important}

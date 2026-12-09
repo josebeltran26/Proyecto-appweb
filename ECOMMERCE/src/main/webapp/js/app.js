@@ -550,6 +550,14 @@ async function initCarrito() {
 
       if (items.length === 0) {
         itemsContainer.innerHTML = `<h1 class="cart-title">Tu carrito está vacío</h1><div class="empty-state">Aún no has agregado videojuegos.<br><br><a href="catalogo.html" class="btn btn-primary">Explorar catálogo</a></div>`;
+        const summaryCard = document.querySelector('.cart-summary-card');
+        if (summaryCard) {
+          summaryCard.querySelectorAll('.summary-row span:last-child').forEach(el => { el.textContent = '$0.00 MXN'; });
+          const totalEl = summaryCard.querySelector('.summary-total span:last-child');
+          if (totalEl) totalEl.textContent = '$0.00 MXN';
+          const payBtn = summaryCard.querySelector('.btn-primary');
+          if (payBtn) payBtn.style.display = 'none';
+        }
         return;
       }
 
@@ -614,7 +622,19 @@ async function initCarrito() {
         loadCart();
       }));
     } catch (err) {
-      itemsContainer.innerHTML = `<div class="alert-box error">${escapeHtml(err.message)}</div>`;
+      if (err.status === 404 || (err.message || '').toLowerCase().includes('carrito no encontrado')) {
+        itemsContainer.innerHTML = `<h1 class="cart-title">Tu carrito está vacío</h1><div class="empty-state">Aún no has agregado videojuegos.<br><br><a href="catalogo.html" class="btn btn-primary">Explorar catálogo</a></div>`;
+        const summaryCard = document.querySelector('.cart-summary-card');
+        if (summaryCard) {
+          summaryCard.querySelectorAll('.summary-row span:last-child').forEach(el => { el.textContent = '$0.00 MXN'; });
+          const totalEl = summaryCard.querySelector('.summary-total span:last-child');
+          if (totalEl) totalEl.textContent = '$0.00 MXN';
+          const payBtn = summaryCard.querySelector('.btn-primary');
+          if (payBtn) payBtn.style.display = 'none';
+        }
+      } else {
+        itemsContainer.innerHTML = `<div class="alert-box error">${escapeHtml(err.message)}</div>`;
+      }
     }
   }
 
@@ -761,7 +781,26 @@ async function initPerfil() {
       });
     }
 
+    const bovedaBlock = document.getElementById('boveda');
+    if (bovedaBlock) {
+      bovedaBlock.querySelectorAll('.license-card').forEach(el => el.remove());
+    }
+
     const ordersPage = await GameDepotAPI.ordenes.listar(0, 10);
+    if (bovedaBlock) {
+      const ordenes = Array.isArray(ordersPage?.contenido) ? ordersPage.contenido : [];
+      if (ordenes.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent = 'Aún no tienes licencias en tu bóveda. Tus compras completadas aparecerán aquí.';
+        bovedaBlock.appendChild(empty);
+      } else {
+        const info = document.createElement('div');
+        info.className = 'empty-state';
+        info.innerHTML = `Tienes <strong>${ordenes.length}</strong> orden(es) registrada(s). Consulta sus claves desde el detalle de cada pedido.`;
+        bovedaBlock.appendChild(info);
+      }
+    }
     const tbody = document.querySelector('.orders-table tbody');
     if (tbody && Array.isArray(ordersPage?.contenido)) {
       if (ordersPage.contenido.length === 0) {
