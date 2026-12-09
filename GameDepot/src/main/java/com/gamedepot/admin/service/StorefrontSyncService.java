@@ -59,7 +59,7 @@ public class StorefrontSyncService {
                 "SELECT COUNT(*) FROM gamedepot.item_orden io INNER JOIN gamedepot.variantes_videojuego vv ON io.variante_id = vv.id WHERE vv.videojuego_id = ?",
                 Integer.class, videojuegoId);
         Integer ordenesStore = jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM game_depot.item_orden WHERE videojuego_id = ?",
+                "SELECT COUNT(*) FROM game_depot.item_orden WHERE producto_id = ?",
                 Integer.class, videojuegoId);
 
         if ((ordenesAdmin != null && ordenesAdmin > 0) || (ordenesStore != null && ordenesStore > 0)) {
