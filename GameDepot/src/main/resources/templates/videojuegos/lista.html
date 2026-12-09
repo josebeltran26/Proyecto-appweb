@@ -149,6 +149,16 @@
                         </form>
                       </div>
                     </details>
+
+                    <form th:action="@{'/admin/videojuegos/' + ${juego.id} + '/toggle-activo'}" method="post" style="margin: 0;">
+                      <button type="submit" class="btn btn-secondary btn-sm"
+                              th:text="${juego.activo} ? 'Pausar' : 'Activar'">Pausar</button>
+                    </form>
+
+                    <form th:action="@{'/admin/videojuegos/' + ${juego.id} + '/eliminar'}" method="post" style="margin: 0;"
+                          onsubmit="return confirm('¿Eliminar este videojuego permanentemente?');">
+                      <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                    </form>
                   </div>
                 </td>
               </tr>

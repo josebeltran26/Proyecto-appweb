@@ -205,6 +205,17 @@ public class VideojuegoController {
         return "redirect:/admin/videojuegos";
     }
 
+        @PostMapping("/{id}/eliminar")
+    public String eliminar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        try {
+            storefrontSyncService.eliminarVideojuego(id);
+            redirectAttributes.addFlashAttribute("success", "Videojuego eliminado de ambas bases de datos.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/admin/videojuegos";
+    }
+
     private List<String> parseUrls(String text) {
         if (text == null || text.trim().isEmpty()) {
             return Collections.emptyList();

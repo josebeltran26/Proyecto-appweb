@@ -53,4 +53,29 @@ public class StorefrontSyncService {
             // Evita interrumpir el flujo admin si game_depot aún no ha sido inicializada
         }
     }
+
+    public void eliminarVideojuego(Long videojuegoId) {
+        Integer ordenesAdmin = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM gamedepot.item_orden io INNER JOIN gamedepot.variantes_videojuego vv ON io.variante_id = vv.id WHERE vv.videojuego_id = ?",
+                Integer.class, videojuegoId);
+        Integer ordenesStore = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM game_depot.item_orden WHERE videojuego_id = ?",
+                Integer.class, videojuegoId);
+
+        if ((ordenesAdmin != null && ordenesAdmin > 0) || (ordenesStore != null && ordenesStore > 0)) {
+            throw new IllegalStateException("No se puede eliminar porque tiene órdenes registradas; usa Pausar/Desactivar.");
+        }
+
+        jdbcTemplate.update("DELETE FROM game_depot.item_carrito WHERE videojuego_id = ?", videojuegoId);
+        jdbcTemplate.update("DELETE FROM game_depot.imagen_producto WHERE videojuego_id = ?", videojuegoId);
+        jdbcTemplate.update("DELETE FROM game_depot.videojuego WHERE id = ?", videojuegoId);
+
+        jdbcTemplate.update("DELETE FROM gamedepot.item_carrito WHERE variante_id IN (SELECT id FROM gamedepot.variantes_videojuego WHERE videojuego_id = ?)", videojuegoId);
+        jdbcTemplate.update("DELETE FROM gamedepot.keys_licencia WHERE variante_id IN (SELECT id FROM gamedepot.variantes_videojuego WHERE videojuego_id = ?)", videojuegoId);
+        jdbcTemplate.update("DELETE FROM gamedepot.movimiento_inventario WHERE variante_id IN (SELECT id FROM gamedepot.variantes_videojuego WHERE videojuego_id = ?)", videojuegoId);
+        jdbcTemplate.update("DELETE FROM gamedepot.variantes_videojuego WHERE videojuego_id = ?", videojuegoId);
+        jdbcTemplate.update("DELETE FROM gamedepot.videojuego_categoria WHERE videojuego_id = ?", videojuegoId);
+        jdbcTemplate.update("DELETE FROM gamedepot.imagen_videojuego WHERE videojuego_id = ?", videojuegoId);
+        jdbcTemplate.update("DELETE FROM gamedepot.videojuegos WHERE id = ?", videojuegoId);
+    }
 }
