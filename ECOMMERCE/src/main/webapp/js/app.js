@@ -649,8 +649,24 @@ async function initCheckout1() {
     return;
   }
 
+  const user = TokenStorage.getUser();
+  const nameInput = document.querySelector('.checkout-main input[type="text"]');
+  const emailInput = document.querySelector('.checkout-main input[type="email"]');
+  if (nameInput) nameInput.value = user?.nombre || '';
+  if (emailInput) emailInput.value = user?.email || '';
+
   try {
     const carrito = await GameDepotAPI.carrito.obtener();
+    const summaryCard = document.querySelector('.checkout-sidebar .cart-summary-card');
+    if (summaryCard) {
+      const rows = summaryCard.querySelectorAll('.summary-row');
+      rows.forEach(r => r.remove());
+      const titleEl = summaryCard.querySelector('.summary-title');
+      const itemsHtml = (carrito.items || []).map(it =>
+        `<div class="summary-row"><span>${escapeHtml(it.nombreVideojuego)} × ${it.cantidad}</span><span>${formatCurrency(it.subtotal)}</span></div>`
+      ).join('');
+      if (titleEl) titleEl.insertAdjacentHTML('afterend', itemsHtml || '<div class="summary-row"><span>Sin artículos</span><span>$0.00 MXN</span></div>');
+    }
     const totalEl = document.querySelector('.summary-total span:last-child');
     if (totalEl) totalEl.textContent = formatCurrency(carrito.total);
 
@@ -694,10 +710,24 @@ async function initCheckout2() {
       ordenId = orden?.id;
     }
 
+    const user = TokenStorage.getUser();
+    const holderInput = document.querySelector('.checkout-main input[type="text"]');
+    if (holderInput) holderInput.value = (user?.nombre || '').toUpperCase();
+
+    const summaryCard = document.querySelector('.checkout-sidebar .cart-summary-card');
+    if (summaryCard && orden) {
+      summaryCard.querySelectorAll('.summary-row').forEach(r => r.remove());
+      const titleEl = summaryCard.querySelector('.summary-title');
+      const itemsHtml = (orden.items || []).map(it =>
+        `<div class="summary-row"><span>${escapeHtml(it.nombreVideojuego)} × ${it.cantidad}</span><span>${formatCurrency(it.subtotal)}</span></div>`
+      ).join('');
+      if (titleEl) titleEl.insertAdjacentHTML('afterend', itemsHtml);
+    }
+
     const totalEl = document.querySelector('.summary-total span:last-child');
     if (totalEl && orden) totalEl.textContent = formatCurrency(orden.total);
 
-    const payBtn = document.querySelector('.checkout-main .btn-primary, .checkout-sidebar .btn-primary');
+    const payBtn = document.querySelector('.checkout-main .btn-success, .checkout-main .btn-primary, .checkout-sidebar .btn-success, .checkout-sidebar .btn-primary');
     if (payBtn && ordenId) {
       payBtn.addEventListener('click', async (e) => {
         e.preventDefault();
@@ -736,6 +766,30 @@ async function initConfirmacion() {
 
     const emailText = document.querySelector('.confirmation-email');
     if (emailText) emailText.textContent = `Confirmación enviada a ${orden.usuarioEmail}`;
+
+    const wrapper = document.querySelector('.confirmation-wrapper');
+    if (wrapper && Array.isArray(orden.items)) {
+      wrapper.querySelectorAll('.key-card').forEach(k => k.remove());
+      const keysTitle = wrapper.querySelector('.keys-section-title');
+      if (keysTitle) {
+        const cardsHtml = orden.items.map(it => `
+          <div class="key-card">
+            <div class="key-card-header">
+              <span class="key-card-platform steam">ORDEN ${escapeHtml(orden.folio)}</span>
+              <span class="key-card-region">Cantidad: ${it.cantidad}</span>
+            </div>
+            <h3 class="key-card-game">${escapeHtml(it.nombreVideojuego)}</h3>
+            <div class="key-code-box">
+              <span class="key-code">Total: ${formatCurrency(it.subtotal)}</span>
+              <span class="badge badge-info">${escapeHtml(orden.estadoPago)}</span>
+            </div>
+          </div>
+        `).join('');
+        keysTitle.insertAdjacentHTML('afterend', cardsHtml);
+      }
+      const sumTotal = wrapper.querySelector('.summary-total span:last-child');
+      if (sumTotal) sumTotal.textContent = formatCurrency(orden.total);
+    }
 
     document.querySelectorAll('.key-actions .btn').forEach(btn => {
       if (btn.textContent.toLowerCase().includes('copiar')) {
