@@ -122,6 +122,19 @@
             </div>
           </div>
 
+          <!-- Subir imagen directo a Cloudinary (myg7cgyc) -->
+          <div style="background: rgba(16, 185, 129, 0.05); border: 1px dashed var(--border); border-radius: var(--r-md); padding: 14px; margin-bottom: 14px;">
+            <label class="form-label" style="margin-bottom: 6px;">Subir imagen a Cloudinary (myg7cgyc)</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+              <input type="file" id="cloudinaryFileInput" accept="image/*" class="form-input" style="flex: 2; min-width: 200px;">
+              <input type="text" id="cloudinaryPresetInput" value="gamedepot_unsigned" placeholder="Upload Preset (Unsigned)" class="form-input" style="flex: 1; min-width: 160px;">
+              <button type="button" id="btnUploadCloudinary" class="btn btn-secondary">Subir a Cloudinary</button>
+            </div>
+            <p id="cloudinaryStatus" style="font-size: 11px; color: var(--text-3); margin-top: 6px;">
+              Requiere un Upload Preset en modo Unsigned en Cloudinary (Settings &rarr; Upload &rarr; Upload presets). La URL devuelta se agregará abajo automáticamente.
+            </p>
+          </div>
+
           <!-- URLs de Imágenes -->
           <div class="form-group">
             <label class="form-label" for="imageUrlsText">URLs de Imágenes (Una URL por línea)</label>
@@ -151,5 +164,43 @@
   </main>
 </div>
 
+<script>
+document.getElementById('btnUploadCloudinary')?.addEventListener('click', async () => {
+  const fileInput = document.getElementById('cloudinaryFileInput');
+  const presetInput = document.getElementById('cloudinaryPresetInput');
+  const statusEl = document.getElementById('cloudinaryStatus');
+  const urlsArea = document.getElementById('imageUrlsText');
+  const file = fileInput?.files?.[0];
+  const preset = presetInput?.value.trim() || 'gamedepot_unsigned';
+
+  if (!file) {
+    statusEl.textContent = 'Selecciona primero una imagen.';
+    return;
+  }
+
+  statusEl.textContent = 'Subiendo imagen a Cloudinary...';
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('upload_preset', preset);
+
+  try {
+    const res = await fetch('https://api.cloudinary.com/v1_1/myg7cgyc/image/upload', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+    if (!res.ok || !data.secure_url) {
+      throw new Error(data.error?.message || 'Error al subir a Cloudinary');
+    }
+    urlsArea.value = urlsArea.value.trim()
+      ? urlsArea.value.trim() + '\n' + data.secure_url
+      : data.secure_url;
+    statusEl.textContent = 'Imagen subida a Cloudinary: ' + data.secure_url;
+    fileInput.value = '';
+  } catch (err) {
+    statusEl.textContent = 'Error: ' + err.message + ' (verifica que exista el preset "' + preset + '" en modo Unsigned en Cloudinary).';
+  }
+});
+</script>
 </body>
 </html>

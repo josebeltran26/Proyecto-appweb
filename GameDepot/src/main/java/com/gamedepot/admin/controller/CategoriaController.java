@@ -2,6 +2,7 @@ package com.gamedepot.admin.controller;
 
 import com.gamedepot.admin.model.Categoria;
 import com.gamedepot.admin.service.CategoriaService;
+import com.gamedepot.admin.service.StorefrontSyncService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -14,9 +15,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CategoriaController {
 
     private final CategoriaService categoriaService;
+    private final StorefrontSyncService storefrontSyncService;
 
-    public CategoriaController(CategoriaService categoriaService) {
+    public CategoriaController(CategoriaService categoriaService, StorefrontSyncService storefrontSyncService) {
         this.categoriaService = categoriaService;
+        this.storefrontSyncService = storefrontSyncService;
     }
 
     @GetMapping
@@ -52,6 +55,7 @@ public class CategoriaController {
 
         try {
             categoriaService.guardar(categoria);
+            storefrontSyncService.syncAll();
             redirectAttributes.addFlashAttribute("success", "Categoría '" + categoria.getNombre() + "' guardada exitosamente.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
@@ -64,6 +68,7 @@ public class CategoriaController {
     public String eliminar(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             categoriaService.eliminar(id);
+            storefrontSyncService.syncAll();
             redirectAttributes.addFlashAttribute("success", "Categoría eliminada exitosamente.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());

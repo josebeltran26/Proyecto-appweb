@@ -2,6 +2,7 @@ package com.gamedepot.admin.controller;
 
 import com.gamedepot.admin.model.*;
 import com.gamedepot.admin.service.CategoriaService;
+import com.gamedepot.admin.service.StorefrontSyncService;
 import com.gamedepot.admin.service.VideojuegoService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -22,10 +23,12 @@ public class VideojuegoController {
 
     private final VideojuegoService videojuegoService;
     private final CategoriaService categoriaService;
+    private final StorefrontSyncService storefrontSyncService;
 
-    public VideojuegoController(VideojuegoService videojuegoService, CategoriaService categoriaService) {
+    public VideojuegoController(VideojuegoService videojuegoService, CategoriaService categoriaService, StorefrontSyncService storefrontSyncService) {
         this.videojuegoService = videojuegoService;
         this.categoriaService = categoriaService;
+        this.storefrontSyncService = storefrontSyncService;
     }
 
     @GetMapping
@@ -85,6 +88,7 @@ public class VideojuegoController {
 
             List<String> keysList = parseUrls(keysText);
             videojuegoService.agregarVariante(creado.getId(), plataforma, formato, precio, stock, stockMinimo, sku, keysList);
+            storefrontSyncService.syncAll();
 
             redirectAttributes.addFlashAttribute("success", "Videojuego '" + videojuego.getNombre() + "' registrado con su edición inicial.");
         } catch (Exception e) {
@@ -133,6 +137,7 @@ public class VideojuegoController {
         try {
             List<String> urls = parseUrls(imageUrlsText);
             videojuegoService.actualizar(id, videojuego, categoriaIds, urls);
+            storefrontSyncService.syncAll();
             redirectAttributes.addFlashAttribute("success", "Videojuego '" + videojuego.getNombre() + "' actualizado exitosamente.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
@@ -154,6 +159,7 @@ public class VideojuegoController {
         try {
             List<String> keysList = parseUrls(keysDigitales);
             videojuegoService.agregarVariante(id, plataforma, formato, precio, stock, stockMinimo, sku, keysList);
+            storefrontSyncService.syncAll();
             redirectAttributes.addFlashAttribute("success", "Nueva edición / variante agregada con éxito.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
@@ -167,6 +173,7 @@ public class VideojuegoController {
                                         RedirectAttributes redirectAttributes) {
         try {
             videojuegoService.actualizarPrecioVariante(varianteId, precio);
+            storefrontSyncService.syncAll();
             redirectAttributes.addFlashAttribute("success", "Precio de la variante actualizado correctamente.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
@@ -178,6 +185,7 @@ public class VideojuegoController {
     public String toggleActivo(@PathVariable Long id, RedirectAttributes redirectAttributes) {
         try {
             videojuegoService.alternarActivo(id);
+            storefrontSyncService.syncAll();
             redirectAttributes.addFlashAttribute("success", "Estado de publicación modificado.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
@@ -189,6 +197,7 @@ public class VideojuegoController {
     public String toggleActivoVariante(@PathVariable Long varianteId, RedirectAttributes redirectAttributes) {
         try {
             videojuegoService.alternarActivoVariante(varianteId);
+            storefrontSyncService.syncAll();
             redirectAttributes.addFlashAttribute("success", "Estado de la variante actualizado.");
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
